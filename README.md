@@ -241,3 +241,7 @@ MaterialApp(
 category.selectedFilterValues(DTFiltersLocalizations.of(context));
 ```
 
+
+## License
+
+MIT, see [LICENSE](LICENSE).
