@@ -503,7 +503,7 @@ example/                       runnable app
 - Breaking API changes need a major version bump (or a minor one while the
   version is below 1.0) and an entry in `CHANGELOG.md`.
 
-Checks, which must all pass, run from `packages/dt_filters`:
+Checks, which must all pass, run from the repository root:
 
 ```sh
 flutter pub get
