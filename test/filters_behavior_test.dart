@@ -445,6 +445,39 @@ void main() {
     });
   });
 
+  testWidgets('a tap outside the search field hides the keyboard', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DTFiltersScreen(
+          categories: const [PeopleCategory()],
+          onSearch: (_, _) {},
+        ),
+      ),
+    );
+    bool hasFocus() => tester
+        .widget<EditableText>(find.byType(EditableText))
+        .focusNode
+        .hasFocus;
+
+    await tester.tap(find.byType(TextFormField));
+    await tester.enterText(find.byType(TextFormField), 'John');
+    await tester.pump();
+    expect(hasFocus(), isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    // The clear button is part of the field and keeps the keyboard open.
+    await tester.tap(find.byIcon(Icons.clear));
+    await tester.pump();
+    expect(hasFocus(), isTrue);
+
+    await tester.tap(find.text('Filters'));
+    await tester.pump();
+    expect(hasFocus(), isFalse);
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
   testWidgets('empty view without onReload is not a disabled button', (
     tester,
   ) async {

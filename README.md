@@ -6,6 +6,12 @@ filter type base classes, actions, `DTFiltersState` and `filtersReducer`.
 The package defines no categories, filters, options or domain texts: the app
 declares its own and injects the categories into the state.
 
+## Screenshots
+
+| Example list | Single category | Multiple categories |
+| --- | --- | --- |
+| <img src="screenshots/examples_list.png" alt="List of the filter examples" width="250"> | <img src="screenshots/single_category.png" alt="Filters of one category with search fields, checkboxes and a rating slider" width="250"> | <img src="screenshots/multiple_categories.png" alt="Filters with a tab for each category" width="250"> |
+
 ## Running the example
 
 The example offers single-category and multi-category screens for Food, Drinks,

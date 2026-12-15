@@ -2,12 +2,20 @@ name: dt_filters
 description: >-
   Generic Flutter filters screen with categories, dropdown, checkbox, slider
   and search filters, an immutable state and a pluggable store.
-version: 0.2.0
+version: 0.2.1
 repository: https://github.com/DamyanTod/dt_filters
 
 environment:
   sdk: '>=3.10.0 <4.0.0'
   flutter: '>=3.41.2'
+
+screenshots:
+  - description: Filters of one category with search fields, checkboxes and a rating slider.
+    path: screenshots/single_category.png
+  - description: Filters with a tab for each category.
+    path: screenshots/multiple_categories.png
+  - description: List of the filter examples in the example app.
+    path: screenshots/examples_list.png
 
 topics:
   - filter

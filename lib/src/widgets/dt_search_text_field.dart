@@ -27,10 +27,15 @@ class DTSearchTextFieldState extends State<DTSearchTextField> {
   late final TextEditingController _controller = TextEditingController(
     text: _stored(),
   );
+  final FocusNode _focusNode = FocusNode();
 
   /// Controller of the text, kept in sync with the store.
   @protected
   TextEditingController get controller => _controller;
+
+  /// Focus of the field, removed by a tap outside of it to hide the keyboard.
+  @protected
+  FocusNode get focusNode => _focusNode;
 
   @override
   void initState() {
@@ -42,6 +47,7 @@ class DTSearchTextFieldState extends State<DTSearchTextField> {
   void dispose() {
     DTFilters.changes.removeListener(_syncWithStore);
     _controller.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
@@ -58,12 +64,18 @@ class DTSearchTextFieldState extends State<DTSearchTextField> {
   void onChanged(String text) =>
       widget.searchType.updateSelected(widget.category, text);
 
+  /// Hides the keyboard, mobile platforms keep the focus by default.
+  @protected
+  void onTapOutside(PointerDownEvent event) => _focusNode.unfocus();
+
   @override
   Widget build(BuildContext context) {
     final localizations = DTFiltersLocalizations.of(context);
     return TextFormField(
       controller: _controller,
+      focusNode: _focusNode,
       onChanged: onChanged,
+      onTapOutside: onTapOutside,
       style: Theme.of(context).textTheme.titleMedium,
       keyboardType: .text,
       decoration: InputDecoration(

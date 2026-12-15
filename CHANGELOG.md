@@ -1,3 +1,9 @@
+## 0.2.1
+
+- A tap outside a search field hides the keyboard, mobile platforms kept the
+  focus. `DTSearchTextFieldState` exposes `focusNode` and `onTapOutside`.
+- Add screenshots to the README and the pub.dev page.
+
 ## 0.2.0
 
 Breaking: filters no longer have keys. The category keeps a separate value
