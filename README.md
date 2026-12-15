@@ -57,6 +57,13 @@ stores nothing. Read the values with `valueOf`:
 final foodTypes = category.valueOf(FoodTypes.foodTypesKey); // Set<FoodType>?
 ```
 
+Every filter of a category needs its own key, filters with the same key share
+one value. `const` keys with the same type and name are the same key, so give
+each key a unique name within its category (an assert checks it). To list one
+filter class several times in a category, pass the key to its constructor,
+e.g. `AmountType(AmountType.priceKey, ...)` and
+`AmountType(AmountType.areaKey, ...)`.
+
 Extend the base class matching how the filter is displayed:
 
 | Base class | Value | Displayed as |

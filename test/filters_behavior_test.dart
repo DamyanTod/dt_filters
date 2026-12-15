@@ -315,6 +315,61 @@ void main() {
     expect(find.byIcon(Icons.clear), findsNothing);
   });
 
+  group('keys', () {
+    test('asserts when filters of a category share a key', () {
+      expect(
+        () => DTFiltersState(categories: const [_SharedKeyCategory()]),
+        throwsA(
+          isA<AssertionError>().having(
+            (error) => error.message,
+            'message',
+            allOf(contains('_SharedKeyCategory'), contains('amount')),
+          ),
+        ),
+      );
+    });
+
+    test(
+      'asserts when const keys of a category have the same name and type',
+      () {
+        expect(identical(_MaxPrice.maxKey, _MaxArea.maxKey), isTrue);
+        expect(
+          () => DTFiltersState(categories: const [_SameNameKeysCategory()]),
+          throwsA(
+            isA<AssertionError>().having(
+              (error) => error.message,
+              'message',
+              allOf(contains('_MaxPrice'), contains('_MaxArea')),
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'a filter class listed twice works with keys from the constructor',
+      () {
+        DTFilters.configure(
+          DTDefaultFiltersStore(
+            DTFiltersState(categories: const [_AmountsCategory()]),
+          ),
+        );
+        const price = _AmountType(_AmountType.priceKey, 'Price', 1000);
+        const area = _AmountType(_AmountType.areaKey, 'Area', 200);
+
+        price.updateSelected(
+          const _AmountsCategory(),
+          DTFilterRange(min: 50, max: 900),
+        );
+        expect(
+          price.selected(const _AmountsCategory()),
+          DTFilterRange(min: 50, max: 900),
+        );
+        expect(area.selected(const _AmountsCategory()), area.bounds);
+      },
+    );
+  });
+
   testWidgets('empty view without onReload is not a disabled button', (
     tester,
   ) async {
@@ -390,4 +445,107 @@ class _AppCategory extends DTFilterCategory {
 
   @override
   List<DTFilterType> generateChildren() => const [_ModeType(), _FewRulesType()];
+}
+
+class _AmountType extends DTFilterRangeType {
+  const _AmountType(this.key, this.label, this.max);
+
+  static const priceKey = DTFilterKey<DTFilterRange>('price');
+  static const areaKey = DTFilterKey<DTFilterRange>('area');
+  static const sharedKey = DTFilterKey<DTFilterRange>('amount');
+
+  @override
+  final DTFilterKey<DTFilterRange> key;
+  final String label;
+  final double max;
+
+  @override
+  String title(DTFiltersLocalizations localizations) => label;
+
+  @override
+  DTFilterRange get bounds => DTFilterRange(min: 0, max: max);
+}
+
+class _MaxPrice extends DTFilterValueType {
+  const _MaxPrice();
+
+  static const maxKey = DTFilterKey<double>('max');
+
+  @override
+  DTFilterKey<double> get key => maxKey;
+
+  @override
+  String title(DTFiltersLocalizations localizations) => 'Price';
+
+  @override
+  DTFilterRange get bounds => DTFilterRange(min: 0, max: 100);
+
+  @override
+  double get defaultValue => 100;
+}
+
+class _MaxArea extends DTFilterValueType {
+  const _MaxArea();
+
+  static const maxKey = DTFilterKey<double>('max');
+
+  @override
+  DTFilterKey<double> get key => maxKey;
+
+  @override
+  String title(DTFiltersLocalizations localizations) => 'Area';
+
+  @override
+  DTFilterRange get bounds => DTFilterRange(min: 0, max: 500);
+
+  @override
+  double get defaultValue => 500;
+}
+
+abstract class _TestCategory extends DTFilterCategory {
+  const _TestCategory();
+
+  @override
+  String title(DTFiltersLocalizations localizations) => '$runtimeType';
+
+  @override
+  DTFilterCategory copyWith({bool? isSelected, DTFilterValues? values}) =>
+      throw UnimplementedError();
+}
+
+class _SharedKeyCategory extends _TestCategory {
+  const _SharedKeyCategory();
+
+  @override
+  List<DTFilterType> generateChildren() => const [
+    _AmountType(_AmountType.sharedKey, 'Price', 1000),
+    _AmountType(_AmountType.sharedKey, 'Area', 200),
+  ];
+}
+
+class _SameNameKeysCategory extends _TestCategory {
+  const _SameNameKeysCategory();
+
+  @override
+  List<DTFilterType> generateChildren() => const [_MaxPrice(), _MaxArea()];
+}
+
+class _AmountsCategory extends DTFilterCategory {
+  const _AmountsCategory({super.isSelected, super.values});
+
+  @override
+  String title(DTFiltersLocalizations localizations) => 'Amounts';
+
+  @override
+  _AmountsCategory copyWith({bool? isSelected, DTFilterValues? values}) =>
+      _AmountsCategory(
+        isSelected: isSelected ?? this.isSelected,
+        values: values ?? this.values,
+      );
+
+  @override
+  List<DTFilterType> generateChildren() => const [
+    _AmountType(_AmountType.priceKey, 'Price', 1000),
+    _AmountType(_AmountType.areaKey, 'Area', 200),
+  ];
 }

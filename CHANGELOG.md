@@ -1,3 +1,11 @@
+## 0.1.4
+
+- `DTFiltersState` asserts that the filters of each category have different
+  keys. Filters with the same key share one stored value, which also happens
+  when two `const` keys have the same type and name.
+- Document how to list one filter class several times in a category by
+  passing its key to the constructor.
+
 ## 0.1.3
 
 - Fix the search button throwing when labels cast the localizations to an app

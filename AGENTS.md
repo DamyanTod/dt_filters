@@ -68,6 +68,36 @@ Extend the class that matches how the filter is displayed:
   finds the stored instance from any instance of the same class.
 - **Keys are equal by identity.** Always declare a key as a `static const`
   and use that one instance everywhere.
+- **Every filter of a category needs its own key.** Filters with the same key
+  share one value. Dart makes `const` keys with the same type and name one
+  instance, so give each key a unique name within its category. An assert in
+  `DTFiltersState` catches duplicates. To list one filter class several times
+  in a category, pass the key through the constructor:
+
+  ```dart
+  class AmountType extends DTFilterRangeType {
+    const AmountType(this.key, this.label, this.max);
+
+    static const priceKey = DTFilterKey<DTFilterRange>('price');
+    static const areaKey = DTFilterKey<DTFilterRange>('area');
+
+    @override
+    final DTFilterKey<DTFilterRange> key;
+    final String label;
+    final double max;
+
+    @override
+    String title(DTFiltersLocalizations localizations) => label;
+
+    @override
+    DTFilterRange get bounds => DTFilterRange(min: 0, max: max);
+  }
+
+  // generateChildren() => const [
+  //   AmountType(AmountType.priceKey, 'Price', 1000),
+  //   AmountType(AmountType.areaKey, 'Area', 200),
+  // ];
+  ```
 - **A category only supports the filters it lists** in `generateChildren()`.
   The reducer ignores an update whose key isn't listed there.
 - **The store keeps option keys, not display text.** Labels come from
@@ -474,6 +504,9 @@ Don't:
   Keys compare by identity, so the lookup always fails.
 - Don't put two instances of the same category class in `DTFiltersState`. An
   assert fails.
+- Don't give two filters of one category the same key, or two keys of one
+  category the same name and type. They would share one value, and an assert
+  fails.
 - Don't mutate `DTFiltersState`, `DTFilterValues` or the sets you read.
   Dispatch an action instead.
 - Don't store display text or translated strings in values.

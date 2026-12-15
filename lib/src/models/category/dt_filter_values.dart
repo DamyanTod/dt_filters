@@ -2,10 +2,16 @@
 ///
 /// Declare keys as `const` so every use refers to the same instance, e.g.
 /// `const foodTypes = DTFilterKey<Set<FoodType>>('foodTypes');`.
+///
+/// Every filter of a category needs its own key. Dart makes `const` keys with
+/// the same type and [name] one instance, so use a unique [name] within a
+/// category. A filter class listed several times in one category must take
+/// its key as a constructor parameter.
 final class DTFilterKey<V extends Object> {
   const DTFilterKey(this.name);
 
-  /// Used in [toString] only, two keys are equal when they are identical.
+  /// Two keys are equal when they are identical. Const keys with the same
+  /// type and name are identical.
   final String name;
 
   @override
