@@ -6,6 +6,22 @@ filter type base classes, actions, `DTFiltersState` and `filtersReducer`.
 The package defines no categories, filters, options or domain texts: the app
 declares its own and injects the categories into the state.
 
+## Running the example
+
+The example includes web and iOS targets. From the repository root:
+
+```sh
+cd example
+flutter pub get
+flutter run -d chrome
+# Or build a release bundle in example/build/web:
+flutter build web
+```
+
+For the iOS simulator, run `flutter run -d ios` from the `example` directory.
+For a physical device, set a unique bundle identifier and signing team in
+Xcode.
+
 ## Usage
 
 ```dart
