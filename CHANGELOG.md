@@ -1,3 +1,7 @@
+## 0.2.2
+
+- Show the README screenshots on pub.dev, they now use absolute URLs.
+
 ## 0.2.1
 
 - A tap outside a search field hides the keyboard, mobile platforms kept the

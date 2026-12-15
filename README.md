@@ -10,7 +10,7 @@ declares its own and injects the categories into the state.
 
 | Example list | Single category | Multiple categories |
 | --- | --- | --- |
-| <img src="screenshots/examples_list.png" alt="List of the filter examples" width="250"> | <img src="screenshots/single_category.png" alt="Filters of one category with search fields, checkboxes and a rating slider" width="250"> | <img src="screenshots/multiple_categories.png" alt="Filters with a tab for each category" width="250"> |
+| <img src="https://raw.githubusercontent.com/DamyanTod/dt_filters/main/screenshots/examples_list.png" alt="List of the filter examples" width="250"> | <img src="https://raw.githubusercontent.com/DamyanTod/dt_filters/main/screenshots/single_category.png" alt="Filters of one category with search fields, checkboxes and a rating slider" width="250"> | <img src="https://raw.githubusercontent.com/DamyanTod/dt_filters/main/screenshots/multiple_categories.png" alt="Filters with a tab for each category" width="250"> |
 
 ## Running the example
 
