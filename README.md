@@ -8,7 +8,9 @@ declares its own and injects the categories into the state.
 
 ## Running the example
 
-The example includes web and iOS targets. From the repository root:
+The example offers single-category and multi-category screens for Food, Drinks,
+Restaurants, Hotels and Events, demonstrating every filter type in several
+variants. It includes web and iOS targets. From the repository root:
 
 ```sh
 cd example

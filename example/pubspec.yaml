@@ -13,3 +13,6 @@ dependencies:
   # The dt_filters package of the parent folder (not a fork).
   dt_filters:
     path: ../
+
+flutter:
+  uses-material-design: true
