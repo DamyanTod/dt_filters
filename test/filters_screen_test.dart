@@ -21,7 +21,7 @@ void main() {
     const category = HomesCategory();
     const SizeType().updateSelected(category, .large);
     expect(
-      _stored<HomesCategory>()?.valueOf(SizeType.sizeKey),
+      _stored<HomesCategory>()?.valueOf(const SizeType()),
       SizeOption.large,
     );
     expect(category.areChildrenInDefaultState(), isFalse);
@@ -38,7 +38,7 @@ void main() {
 
     final selected = DTFilters.store.state.selectedCategory();
     expect(selected, isA<RoomsCategory>());
-    expect(selected?.valueOf(ExtrasType.extrasKey), isNull);
+    expect(selected?.valueOf(const ExtrasType()), isNull);
     expect(selected?.selectedFilterValues(), ['Rooms', 'Large', 'pets']);
   });
 
@@ -154,7 +154,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      _stored<HomesCategory>()?.valueOf(SizeType.sizeKey),
+      _stored<HomesCategory>()?.valueOf(const SizeType()),
       SizeOption.large,
     );
     expect(find.text('Large'), findsOneWidget);
@@ -166,8 +166,8 @@ void main() {
     const QueryType().updateSelected(category, 'John');
 
     final stored = _stored<PeopleCategory>();
-    expect(stored?.valueOf(SizeType.sizeKey), SizeOption.small);
-    expect(stored?.valueOf(QueryType.queryKey), 'John');
+    expect(stored?.valueOf(const SizeType()), SizeOption.small);
+    expect(stored?.valueOf(const QueryType()), 'John');
     expect(category.selectedFilterValues(), ['People', 'John', 'Small']);
   });
 
@@ -194,7 +194,7 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField), 'John');
     await tester.pump();
-    expect(_stored<PeopleCategory>()?.valueOf(QueryType.queryKey), 'John');
+    expect(_stored<PeopleCategory>()?.valueOf(const QueryType()), 'John');
 
     const PeopleCategory().resetChildren();
     await tester.pump();
@@ -207,13 +207,13 @@ void main() {
 
     range.updateSelected(category, DTFilterRange(min: 10, max: 100000));
     expect(
-      _stored<HomesCategory>()?.valueOf(PriceType.priceKey),
+      _stored<HomesCategory>()?.valueOf(const PriceType()),
       DTFilterRange(min: 10, max: 100000),
     );
     expect(category.selectedFilterValues(), ['Homes', 'min: \$ 10']);
 
     range.updateSelected(category, DTFilterRange(min: 0, max: 100000));
-    expect(_stored<HomesCategory>()?.valueOf(PriceType.priceKey), isNull);
+    expect(_stored<HomesCategory>()?.valueOf(const PriceType()), isNull);
     expect(category.areChildrenInDefaultState(), isTrue);
   });
 
@@ -228,14 +228,14 @@ void main() {
     rules.toggle(category, .pets, isSelected: true);
     rules.toggle(category, .pets, isSelected: true);
     rules.toggle(category, .smoking, isSelected: true);
-    expect(_stored<RoomsCategory>()?.valueOf(RulesType.rulesKey), {
+    expect(_stored<RoomsCategory>()?.valueOf(const RulesType()), {
       RuleOption.pets,
       RuleOption.smoking,
     });
 
     rules.toggle(category, .pets, isSelected: false);
     rules.toggle(category, .smoking, isSelected: false);
-    expect(_stored<RoomsCategory>()?.valueOf(RulesType.rulesKey), isNull);
+    expect(_stored<RoomsCategory>()?.valueOf(const RulesType()), isNull);
     expect(category.areChildrenInDefaultState(), isTrue);
   });
 
@@ -247,7 +247,7 @@ void main() {
   test('a category ignores filters it does not list', () {
     const SizeType().updateSelected(const LandsCategory(), .large);
 
-    expect(_stored<LandsCategory>()?.valueOf(SizeType.sizeKey), isNull);
+    expect(_stored<LandsCategory>()?.valueOf(const SizeType()), isNull);
   });
 
   testWidgets('a custom category works with its own filters', (tester) async {
@@ -264,7 +264,7 @@ void main() {
     await tester.tap(find.text('vegan'));
     await tester.pump();
 
-    expect(_stored<_FoodCategory>()?.valueOf(_FoodTypes.foodTypesKey), {
+    expect(_stored<_FoodCategory>()?.valueOf(const _FoodTypes()), {
       _FoodType.vegan,
     });
     expect(const _FoodCategory().selectedFilterValues(), ['Food', 'vegan']);
@@ -281,9 +281,9 @@ void main() {
     );
 
     expect(next, isNot(same(prev)));
-    expect(prev.categoryOf<HomesCategory>()?.valueOf(SizeType.sizeKey), isNull);
+    expect(prev.categoryOf<HomesCategory>()?.valueOf(const SizeType()), isNull);
     expect(
-      next.categoryOf<HomesCategory>()?.valueOf(SizeType.sizeKey),
+      next.categoryOf<HomesCategory>()?.valueOf(const SizeType()),
       SizeOption.large,
     );
     expect(
@@ -337,7 +337,7 @@ void main() {
 
     await tester.tap(find.text('Clear all'));
     await tester.pump();
-    expect(_stored<SingleCategory>()?.valueOf(SizeType.sizeKey), isNull);
+    expect(_stored<SingleCategory>()?.valueOf(const SizeType()), isNull);
     expect(find.text('Clear all'), findsNothing);
 
     await tester.tap(find.text('Search'));
@@ -407,7 +407,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('25 km'), findsOneWidget);
-    expect(_stored<TripsCategory>()?.valueOf(DistanceType.distanceKey), 25);
+    expect(_stored<TripsCategory>()?.valueOf(const DistanceType()), 25);
     expect(const TripsCategory().selectedFilterValues(), ['Trips', '25 km']);
   });
 
@@ -418,10 +418,10 @@ void main() {
     );
 
     const DistanceType().updateSelected(category, 10);
-    expect(_stored<TripsCategory>()?.valueOf(DistanceType.distanceKey), 10);
+    expect(_stored<TripsCategory>()?.valueOf(const DistanceType()), 10);
 
     const DistanceType().updateSelected(category, 50);
-    expect(_stored<TripsCategory>()?.valueOf(DistanceType.distanceKey), isNull);
+    expect(_stored<TripsCategory>()?.valueOf(const DistanceType()), isNull);
     expect(category.areChildrenInDefaultState(), isTrue);
   });
 
@@ -492,11 +492,6 @@ enum _FoodType { vegan, italian }
 
 class _FoodTypes extends DTFilterMultipleChoiceSelectableType<_FoodType> {
   const _FoodTypes();
-
-  static const foodTypesKey = DTFilterKey<Set<_FoodType>>('foodTypes');
-
-  @override
-  DTFilterKey<Set<_FoodType>> get key => foodTypesKey;
 
   @override
   String title(DTFiltersLocalizations localizations) => 'Food types';

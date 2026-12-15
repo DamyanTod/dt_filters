@@ -1,8 +1,4 @@
-import 'dart:collection';
-
 import 'package:dt_filters/src/models/category/dt_filter_category.dart';
-import 'package:dt_filters/src/models/category/dt_filter_values.dart';
-import 'package:dt_filters/src/models/type/dt_view.dart';
 
 /// Holds the selected values of every filter category.
 ///
@@ -11,45 +7,29 @@ class DTFiltersState {
   /// [categories] holds at most one instance of each [DTFilterCategory] class.
   /// The app provides them, the state is empty by default.
   ///
-  /// In debug mode it also asserts that the filters of each category have
-  /// different keys, otherwise they would share one stored value.
+  /// In debug mode it also asserts that no category lists the same filter
+  /// twice, both would show and edit the first one's value.
   DTFiltersState({List<DTFilterCategory> categories = const []})
     : assert(
         categories.toSet().length == categories.length,
         'Each category class may appear once',
       ),
       assert(
-        _duplicateKeys(categories) == null,
-        'Each filter of a category needs its own DTFilterKey, filters with '
-        'the same key share one value. Const keys with the same type and name '
-        'are the same key. Duplicated: ${_duplicateKeys(categories)}',
+        _repeatedFilters(categories) == null,
+        'A category lists the same filter twice: '
+        '${_repeatedFilters(categories)}',
       ),
       categories = List.unmodifiable(categories);
 
-  /// Description of the keys used by several filters of one category, or
-  /// null when every key is used once.
-  static String? _duplicateKeys(List<DTFilterCategory> categories) {
-    final duplicates = [
+  /// Categories listing an `==` filter twice, or null when there are none.
+  static String? _repeatedFilters(List<DTFilterCategory> categories) {
+    final repeated = [
       for (final category in categories)
-        for (final MapEntry(:key, :value) in _filtersByKey(category).entries)
-          if (value.length > 1)
-            '$key in ${category.runtimeType} '
-                '(${value.map((filter) => filter.runtimeType).join(', ')})',
+        if (category.generateChildren() case final children
+            when children.toSet().length != children.length)
+          '${category.runtimeType}',
     ];
-    return duplicates.isEmpty ? null : duplicates.join('; ');
-  }
-
-  static Map<DTFilterKey<Object>, List<DTFilterType>> _filtersByKey(
-    DTFilterCategory category,
-  ) {
-    final filters = LinkedHashMap<DTFilterKey<Object>, List<DTFilterType>>(
-      equals: identical,
-      hashCode: identityHashCode,
-    );
-    for (final filter in category.generateChildren()) {
-      (filters[filter.key] ??= []).add(filter);
-    }
-    return filters;
+    return repeated.isEmpty ? null : repeated.join(', ');
   }
 
   final List<DTFilterCategory> categories;

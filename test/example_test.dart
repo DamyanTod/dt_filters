@@ -40,7 +40,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       DTFilters.store.state.categoryOf<example.FoodCategory>()!.valueOf(
-        example.FoodTypes.foodTypesKey,
+        const example.FoodTypes(),
       ),
       {example.FoodType.vegan},
     );
@@ -54,7 +54,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       DTFilters.store.state.categoryOf<example.DrinksCategory>()!.valueOf(
-        example.DrinkTypes.drinkKey,
+        const example.DrinkTypes(),
       ),
       example.DrinkType.tea,
     );
@@ -73,13 +73,13 @@ void main() {
     );
     expect(
       DTFilters.store.state.categoryOf<example.FoodCategory>()!.valueOf(
-        example.FoodTypes.foodTypesKey,
+        const example.FoodTypes(),
       ),
       {example.FoodType.vegan},
     );
     expect(
       DTFilters.store.state.categoryOf<example.RestaurantsCategory>()!.valueOf(
-        example.FoodTypes.foodTypesKey,
+        const example.FoodTypes(),
       ),
       isNull,
     );
@@ -120,7 +120,7 @@ void main() {
     expect(find.text('Restaurants'), findsNothing);
     expect(
       DTFilters.store.state.categoryOf<example.FoodCategory>()!.valueOf(
-        example.FoodTypes.foodTypesKey,
+        const example.FoodTypes(),
       ),
       {example.FoodType.vegan},
     );
@@ -178,7 +178,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       DTFilters.store.state.categoryOf<example.HotelsCategory>()!.valueOf(
-        example.Amenities.amenitiesKey,
+        const example.Amenities(),
       ),
       {example.Amenity.petFriendly},
     );
@@ -201,9 +201,9 @@ void main() {
     await tester.pumpAndSettle();
 
     final events = DTFilters.store.state.categoryOf<example.EventsCategory>()!;
-    expect(events.valueOf(example.ArtistName.artistKey), 'Miles');
-    expect(events.valueOf(example.VenueName.venueKey), 'Arena');
-    expect(events.valueOf(example.MinimumRating.ratingKey), isNull);
+    expect(events.valueOf(const example.ArtistName()), 'Miles');
+    expect(events.valueOf(const example.VenueName()), 'Arena');
+    expect(events.valueOf(const example.MinimumRating()), isNull);
   });
 }
 

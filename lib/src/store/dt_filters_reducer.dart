@@ -1,5 +1,4 @@
 import 'package:dt_filters/src/models/category/dt_filter_category.dart';
-import 'package:dt_filters/src/models/category/dt_filter_values.dart';
 import 'package:dt_filters/src/store/dt_filters_actions.dart';
 import 'package:dt_filters/src/store/dt_filters_state.dart';
 
@@ -18,7 +17,7 @@ DTFiltersState _update(
   DTUpdateFilterAction<Object> action,
 ) {
   final stored = state.categoryFor(action.category);
-  if (stored == null || !stored.supports(action.key)) return state;
+  if (stored == null || !stored.supports(action.filter)) return state;
   return state.withCategory(action.applyTo(stored));
 }
 

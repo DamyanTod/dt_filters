@@ -6,7 +6,6 @@ export 'src/dt_filters_localizations.dart';
 export 'src/dt_filters_screen.dart';
 export 'src/dt_filters_widgets.dart';
 export 'src/models/category/dt_filter_category.dart';
-export 'src/models/category/dt_filter_values.dart';
 export 'src/models/type/dt_view.dart';
 export 'src/store/dt_filters_actions.dart';
 export 'src/store/dt_filters_reducer.dart';

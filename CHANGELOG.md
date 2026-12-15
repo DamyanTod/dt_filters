@@ -1,3 +1,26 @@
+## 0.2.0
+
+Breaking: filters no longer have keys. The category keeps a separate value
+for each filter it lists, also when it lists one class several times with
+different arguments, so values of different filters can no longer mix.
+
+- Remove `DTFilterKey` and `DTFilterType.key`.
+- `DTFilterCategory.valueOf` and `supports` take the filter instead of a key,
+  e.g. `category.valueOf(const FoodTypes())`. The filter is matched to the
+  listed one with `==` (the same `const` arguments), or by class when the
+  category lists only one filter of that class.
+- Add `DTFilterCategory.withValue` to preset values and `filterFor` to get the
+  listed filter matching an instance.
+- `DTUpdateFilterAction` takes the filter instead of a key, and the reducer
+  drops default values using the listed filter.
+- `DTFilterValues.get` and `set` are removed, use `valueOf` and `withValue`.
+- `DTFiltersState` asserts that no category lists the same filter twice,
+  instead of checking keys.
+
+Migration: delete the `static const ...Key` declarations and the `key`
+overrides of your filters, and replace `valueOf(MyType.myKey)` with
+`valueOf(const MyType())`.
+
 ## 0.1.4
 
 - `DTFiltersState` asserts that the filters of each category have different

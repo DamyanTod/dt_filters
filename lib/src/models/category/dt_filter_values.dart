@@ -1,50 +1,35 @@
-/// Identifies one filter value of type [V] inside [DTFilterValues].
-///
-/// Declare keys as `const` so every use refers to the same instance, e.g.
-/// `const foodTypes = DTFilterKey<Set<FoodType>>('foodTypes');`.
-///
-/// Every filter of a category needs its own key. Dart makes `const` keys with
-/// the same type and [name] one instance, so use a unique [name] within a
-/// category. A filter class listed several times in one category must take
-/// its key as a constructor parameter.
-final class DTFilterKey<V extends Object> {
-  const DTFilterKey(this.name);
+part of 'dt_filter_category.dart';
 
-  /// Two keys are equal when they are identical. Const keys with the same
-  /// type and name are identical.
-  final String name;
+/// Where a value is stored: the filter class and how many filters of that
+/// class come before it in [DTFilterCategory.generateChildren].
+typedef _Slot = (Type, int);
 
-  @override
-  String toString() => 'DTFilterKey<$V>($name)';
-}
-
-/// Immutable values of the filters of a category, stored by [DTFilterKey].
+/// Immutable values of the filters of a category, one per filter of
+/// [DTFilterCategory.generateChildren].
 ///
-/// A missing value means the filter has its default value.
+/// A missing value means the filter has its default value. Read and write
+/// values through the category, see [DTFilterCategory.valueOf] and
+/// [DTFilterCategory.withValue].
 final class DTFilterValues {
   const DTFilterValues() : _values = const {};
 
   const DTFilterValues._(this._values);
 
-  final Map<DTFilterKey<Object>, Object> _values;
+  final Map<_Slot, Object> _values;
 
   bool get isEmpty => _values.isEmpty;
 
-  /// Value stored for [key], null when nothing is stored.
-  V? get<V extends Object>(DTFilterKey<V> key) => switch (_values[key]) {
-    final V value => value,
-    _ => null,
-  };
+  Object? _get(_Slot slot) => _values[slot];
 
-  /// Returns new values where [key] holds [value], or nothing when null.
-  DTFilterValues set<V extends Object>(DTFilterKey<V> key, V? value) {
-    final values = {..._values}..remove(key);
-    if (value != null) values[key] = value;
+  /// Returns new values where [slot] holds [value], or nothing when null.
+  DTFilterValues _set(_Slot slot, Object? value) {
+    final values = {..._values}..remove(slot);
+    if (value != null) values[slot] = value;
     return DTFilterValues._(Map.unmodifiable(values));
   }
 
-  /// Equal when both hold equal values under the same keys. Sets are compared
-  /// by content.
+  /// Equal when both hold equal values for the same filters. Sets are
+  /// compared by content.
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -75,6 +60,11 @@ final class DTFilterValues {
   };
 
   @override
-  String toString() =>
-      'DTFilterValues(${[for (final MapEntry(:key, :value) in _values.entries) '${key.name}: $value'].join(', ')})';
+  String toString() {
+    final entries = [
+      for (final MapEntry(key: (type, occurrence), :value) in _values.entries)
+        '${occurrence == 0 ? '$type' : '$type#$occurrence'}: $value',
+    ];
+    return 'DTFilterValues(${entries.join(', ')})';
+  }
 }

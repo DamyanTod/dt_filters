@@ -1,5 +1,5 @@
 import 'package:dt_filters/src/models/category/dt_filter_category.dart';
-import 'package:dt_filters/src/models/category/dt_filter_values.dart';
+import 'package:dt_filters/src/models/type/dt_view.dart';
 
 // Category
 class DTResetCategoryChildrenAction {
@@ -21,21 +21,24 @@ class DTSetAsSelectedCategoryAction {
 }
 
 // Filter
-/// Stores [value] under [key] in [category], null restores the default value.
+/// Stores [value] for [filter] in [category], null or a default value
+/// restores the default value.
 ///
-/// Ignored when [category] has no filter with [key].
+/// Ignored when [category] doesn't list [filter], see
+/// [DTFilterCategory.filterFor].
 class DTUpdateFilterAction<V extends Object> {
-  const DTUpdateFilterAction(this.category, this.key, this.value);
+  const DTUpdateFilterAction(this.category, this.filter, this.value);
 
   final DTFilterCategory category;
-  final DTFilterKey<V> key;
+  final DTFilterType<V> filter;
   final V? value;
 
   /// Copy of [stored] holding [value].
   DTFilterCategory applyTo(DTFilterCategory stored) =>
-      stored.copyWith(values: stored.values.set(key, value));
+      stored.withValue(filter, value);
 
   @override
   String toString() =>
-      'DTUpdateFilterAction(key: $key, value: $value, category: $category)';
+      'DTUpdateFilterAction(filter: ${filter.runtimeType}, value: $value, '
+      'category: $category)';
 }

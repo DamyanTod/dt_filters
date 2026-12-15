@@ -49,20 +49,20 @@ DTFiltersScreen(
 
 ## Categories and filters
 
-A category lists its filters in `generateChildren()` and stores their values
-by `DTFilterKey` in an immutable `DTFilterValues`. A filter with its default value
-stores nothing. Read the values with `valueOf`:
+A category lists its filters in `generateChildren()` and keeps a separate
+value for each of them in an immutable `DTFilterValues`. Filters need no key
+or id, also when one class is listed several times with different arguments.
+A filter with its default value stores nothing. Read a value by passing the
+filter to `valueOf`:
 
 ```dart
-final foodTypes = category.valueOf(FoodTypes.foodTypesKey); // Set<FoodType>?
+final foodTypes = category.valueOf(const FoodTypes()); // Set<FoodType>?
 ```
 
-Every filter of a category needs its own key, filters with the same key share
-one value. `const` keys with the same type and name are the same key, so give
-each key a unique name within its category (an assert checks it). To list one
-filter class several times in a category, pass the key to its constructor,
-e.g. `AmountType(AmountType.priceKey, ...)` and
-`AmountType(AmountType.areaKey, ...)`.
+The filter you pass is matched to the listed one with `==`, which for `const`
+filters means the same arguments. When the category lists only one filter of
+that class, the class is enough, so `const PriceTypes()` also finds
+`PriceTypes(max: 30)`.
 
 Extend the base class matching how the filter is displayed:
 
@@ -83,11 +83,6 @@ enum FoodType { vegan, italian, sushi }
 
 class FoodTypes extends DTFilterMultipleChoiceSelectableType<FoodType> {
   const FoodTypes();
-
-  static const foodTypesKey = DTFilterKey<Set<FoodType>>('foodTypes');
-
-  @override
-  DTFilterKey<Set<FoodType>> get key => foodTypesKey;
 
   @override
   String title(DTFiltersLocalizations localizations) => 'Food types';
@@ -120,11 +115,6 @@ class FoodCategory extends DTFilterCategory {
 class PriceTypes extends DTFilterRangeType {
   const PriceTypes();
 
-  static const priceKey = DTFilterKey<DTFilterRange>('price');
-
-  @override
-  DTFilterKey<DTFilterRange> get key => priceKey;
-
   @override
   String title(DTFiltersLocalizations localizations) => 'Price';
 
@@ -142,11 +132,6 @@ and sets the `defaultValue` meaning nothing is filtered out:
 ```dart
 class DistanceTypes extends DTFilterValueType {
   const DistanceTypes();
-
-  static const distanceKey = DTFilterKey<double>('distance');
-
-  @override
-  DTFilterKey<double> get key => distanceKey;
 
   @override
   String title(DTFiltersLocalizations localizations) => 'Max distance';
@@ -186,9 +171,9 @@ trigger a request by itself.
 DTFiltersScreen(
   resultsCount: (category) => switch (category) {
     FoodCategory c => api.countFood(
-      types: c.valueOf(FoodTypes.foodTypesKey),
-      minPrice: c.valueOf(PriceTypes.priceKey)?.min,
-      maxPrice: c.valueOf(PriceTypes.priceKey)?.max,
+      types: c.valueOf(const FoodTypes()),
+      minPrice: c.valueOf(const PriceTypes())?.min,
+      maxPrice: c.valueOf(const PriceTypes())?.max,
     ),
     _ => api.count(category.selectedFilterValues()),
   },
@@ -275,7 +260,6 @@ MaterialApp(
 ```dart
 category.selectedFilterValues(DTFiltersLocalizations.of(context));
 ```
-
 
 ## License
 

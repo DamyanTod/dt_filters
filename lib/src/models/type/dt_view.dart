@@ -1,6 +1,5 @@
 import 'package:dt_filters/src/dt_filters_localizations.dart';
 import 'package:dt_filters/src/models/category/dt_filter_category.dart';
-import 'package:dt_filters/src/models/category/dt_filter_values.dart';
 import 'package:dt_filters/src/store/dt_filters_actions.dart';
 import 'package:dt_filters/src/store/dt_filters_store.dart';
 
@@ -22,15 +21,18 @@ enum DTFilterViewType {
   search,
 }
 
-/// One filter of a [DTFilterCategory], storing a value of type [V] under [key].
+/// One filter of a [DTFilterCategory], holding a value of type [V].
 ///
 /// A category supports the filter by listing it in
-/// [DTFilterCategory.generateChildren], no other change is needed.
+/// [DTFilterCategory.generateChildren], no other change is needed. The
+/// category keeps a separate value for each filter it lists, also when it
+/// lists one class several times, so filters need no key or id.
+///
+/// Make filters `const`: a filter passed to [selected] or
+/// [DTFilterCategory.valueOf] is matched to the listed one with `==`, see
+/// [DTFilterCategory.filterFor].
 abstract class DTFilterType<V extends Object> {
   const DTFilterType();
-
-  /// Key of the value in [DTFilterCategory.values].
-  DTFilterKey<V> get key;
 
   DTFilterViewType get viewType;
 
@@ -43,22 +45,26 @@ abstract class DTFilterType<V extends Object> {
   /// Whether [value] is the default one, such values are not stored.
   bool isDefaultValue(V value) => value == defaultValue;
 
-  /// Value stored for [parent], or [defaultValue].
+  /// Value stored for [parent], or the default value.
   ///
   /// Reads the stored instance of the category from [DTFilters.store], so any
   /// instance of the category class works (e.g. a `const` one). [parent]'s
   /// own [DTFilterCategory.values] are used only when the category is not in
   /// the store. Use [DTFilterCategory.valueOf] to read a detached instance.
-  V selected(DTFilterCategory parent) =>
-      (DTFilters.store.state.categoryFor(parent) ?? parent).valueOf(key) ??
-      defaultValue;
+  V selected(DTFilterCategory parent) {
+    final category = _stored(parent);
+    return category.valueOf(this) ??
+        (category.filterFor(this) ?? this).defaultValue;
+  }
 
-  /// Whether the stored value for [parent] is the default one.
-  bool isDefault(DTFilterCategory parent) => isDefaultValue(selected(parent));
+  /// Whether [parent] holds the default value for this filter.
+  bool isDefault(DTFilterCategory parent) =>
+      _stored(parent).valueOf(this) == null;
 
-  /// Action which stores [value] for [parent].
+  /// Action which stores [value] for [parent], the reducer drops a default
+  /// value.
   DTUpdateFilterAction<V> updateAction(DTFilterCategory parent, V value) =>
-      DTUpdateFilterAction(parent, key, isDefaultValue(value) ? null : value);
+      DTUpdateFilterAction(parent, this, value);
 
   /// Update store with the [value].
   void updateSelected(DTFilterCategory parent, V value) =>
@@ -69,6 +75,9 @@ abstract class DTFilterType<V extends Object> {
     DTFilterCategory parent,
     DTFiltersLocalizations localizations,
   );
+
+  static DTFilterCategory _stored(DTFilterCategory parent) =>
+      DTFilters.store.state.categoryFor(parent) ?? parent;
 }
 
 /// Filter with one selected option out of [options], shown as a dropdown.

@@ -22,21 +22,24 @@ void main() {
 
   group('DTFilterValues', () {
     test('are equal by content, sets included', () {
-      const empty = DTFilterValues();
-      final a = empty.set(SizeType.sizeKey, SizeOption.large).set(
-        ExtrasType.extrasKey,
+      const homes = HomesCategory();
+      final a = homes.withValue(const SizeType(), SizeOption.large).withValue(
+        const ExtrasType(),
         {ExtraOption.wifi, ExtraOption.pool},
-      );
-      final b = empty
-          .set(ExtrasType.extrasKey, {ExtraOption.pool, ExtraOption.wifi})
-          .set(SizeType.sizeKey, SizeOption.large);
+      ).values;
+      final b = homes
+          .withValue(const ExtrasType(), {ExtraOption.pool, ExtraOption.wifi})
+          .withValue(const SizeType(), SizeOption.large);
 
-      expect(a, b);
-      expect(a.hashCode, b.hashCode);
-      expect(a, isNot(b.set(SizeType.sizeKey, SizeOption.small)));
-      expect(a, isNot(b.set(ExtrasType.extrasKey, {ExtraOption.wifi})));
-      expect(a, isNot(b.set(SizeType.sizeKey, null)));
-      expect(empty, const DTFilterValues());
+      expect(a, b.values);
+      expect(a.hashCode, b.values.hashCode);
+      expect(a, isNot(b.withValue(const SizeType(), SizeOption.small).values));
+      expect(
+        a,
+        isNot(b.withValue(const ExtrasType(), {ExtraOption.wifi}).values),
+      );
+      expect(a, isNot(b.withValue(const SizeType(), null).values));
+      expect(homes.values, const DTFilterValues());
     });
   });
 
@@ -219,8 +222,9 @@ void main() {
   });
 
   test('selected reads a category that is not in the store from itself', () {
-    final detached = const TripsCategory().copyWith(
-      values: const DTFilterValues().set(DistanceType.distanceKey, 10.0),
+    final detached = const TripsCategory().withValue(
+      const DistanceType(),
+      10.0,
     );
 
     expect(const DistanceType().selected(detached), 10);
@@ -315,59 +319,130 @@ void main() {
     expect(find.byIcon(Icons.clear), findsNothing);
   });
 
-  group('keys', () {
-    test('asserts when filters of a category share a key', () {
+  group('filters without keys', () {
+    setUp(
+      () => DTFilters.configure(
+        DTDefaultFiltersStore(
+          DTFiltersState(
+            categories: const [_AmountsCategory(), EuroCategory()],
+          ),
+        ),
+        locator: locator,
+      ),
+    );
+
+    const amounts = _AmountsCategory();
+    const price = _AmountType('Price', 1000);
+    const area = _AmountType('Area', 200);
+
+    test('a class listed twice keeps a value for each filter', () {
+      price.updateSelected(amounts, DTFilterRange(min: 50, max: 900));
+
+      expect(price.selected(amounts), DTFilterRange(min: 50, max: 900));
+      expect(area.selected(amounts), area.bounds);
+      expect(area.isDefault(amounts), isTrue);
+
+      area.updateSelected(amounts, DTFilterRange(min: 0, max: 20));
+      expect(price.selected(amounts), DTFilterRange(min: 50, max: 900));
+      expect(area.selected(amounts), DTFilterRange(min: 0, max: 20));
+      expect(amounts.selectedFilterValues(), [
+        'Amounts',
+        'min: 50',
+        'max: 900',
+        'max: 20',
+      ]);
+    });
+
+    test('classes with the same names keep separate values', () {
+      const _MaxPrice().updateSelected(amounts, 30);
+
+      expect(const _MaxPrice().selected(amounts), 30);
+      expect(const _MaxArea().selected(amounts), 500);
+      expect(amounts.selectedFilterValues(), ['Amounts', 'Max price: 30']);
       expect(
-        () => DTFiltersState(categories: const [_SharedKeyCategory()]),
+        DTFilters.store.state.categoryOf<_AmountsCategory>()?.values,
+        isNot(const DTFilterValues()),
+      );
+    });
+
+    test('the only filter of a class matches with other arguments', () {
+      const euro = EuroCategory();
+      expect(euro.filterFor(const PriceType()), isNot(const PriceType()));
+      expect(
+        const PriceType().selected(euro),
+        DTFilterRange(min: 100, max: 900),
+      );
+
+      const PriceType().updateSelected(euro, DTFilterRange(min: 200, max: 900));
+      expect(
+        DTFilters.store.state.categoryOf<EuroCategory>()?.valueOf(
+          const PriceType(),
+        ),
+        DTFilterRange(min: 200, max: 900),
+      );
+
+      // The default of the listed filter is not stored.
+      const PriceType().updateSelected(euro, DTFilterRange(min: 100, max: 900));
+      expect(
+        DTFilters.store.state.categoryOf<EuroCategory>()?.values,
+        const DTFilterValues(),
+      );
+    });
+
+    test('asserts for a class listed twice and an instance matching none', () {
+      expect(
+        () => amounts.valueOf(const _AmountType('Other', 5)),
         throwsA(
           isA<AssertionError>().having(
             (error) => error.message,
             'message',
-            allOf(contains('_SharedKeyCategory'), contains('amount')),
+            contains('_AmountType 2 times'),
           ),
         ),
       );
     });
 
-    test(
-      'asserts when const keys of a category have the same name and type',
-      () {
-        expect(identical(_MaxPrice.maxKey, _MaxArea.maxKey), isTrue);
-        expect(
-          () => DTFiltersState(categories: const [_SameNameKeysCategory()]),
-          throwsA(
-            isA<AssertionError>().having(
-              (error) => error.message,
-              'message',
-              allOf(contains('_MaxPrice'), contains('_MaxArea')),
-            ),
-          ),
-        );
-      },
-    );
+    test('withValue ignores filters the category does not list', () {
+      expect(
+        amounts.withValue(const SizeType(), SizeOption.large).values,
+        const DTFilterValues(),
+      );
+    });
 
-    test(
-      'a filter class listed twice works with keys from the constructor',
-      () {
-        DTFilters.configure(
-          DTDefaultFiltersStore(
-            DTFiltersState(categories: const [_AmountsCategory()]),
+    test('asserts when a category lists the same filter twice', () {
+      expect(
+        () => DTFiltersState(categories: const [_RepeatedCategory()]),
+        throwsA(
+          isA<AssertionError>().having(
+            (error) => error.message,
+            'message',
+            contains('_RepeatedCategory'),
           ),
-        );
-        const price = _AmountType(_AmountType.priceKey, 'Price', 1000);
-        const area = _AmountType(_AmountType.areaKey, 'Area', 200);
+        ),
+      );
+    });
 
-        price.updateSelected(
-          const _AmountsCategory(),
-          DTFilterRange(min: 50, max: 900),
-        );
-        expect(
-          price.selected(const _AmountsCategory()),
-          DTFilterRange(min: 50, max: 900),
-        );
-        expect(area.selected(const _AmountsCategory()), area.bounds);
-      },
-    );
+    testWidgets('each slider of a class listed twice edits its own value', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DTFiltersScreen(
+            categories: const [_AmountsCategory()],
+            onSearch: (_, _) {},
+          ),
+        ),
+      );
+
+      expect(find.byType(RangeSlider), findsNWidgets(2));
+      await tester.tapAt(
+        tester.getTopLeft(find.byType(RangeSlider).last) + const Offset(60, 20),
+      );
+      await tester.pump();
+
+      expect(price.isDefault(amounts), isTrue);
+      expect(area.isDefault(amounts), isFalse);
+    });
   });
 
   testWidgets('empty view without onReload is not a disabled button', (
@@ -398,11 +473,6 @@ enum _Mode { a, b, c }
 /// and shows the same label for [_Mode.b] and [_Mode.c].
 class _ModeType extends DTFilterSingleChoiceType<_Mode> {
   const _ModeType();
-
-  static const modeKey = DTFilterKey<_Mode>('mode');
-
-  @override
-  DTFilterKey<_Mode> get key => modeKey;
 
   @override
   String title(DTFiltersLocalizations localizations) =>
@@ -448,14 +518,8 @@ class _AppCategory extends DTFilterCategory {
 }
 
 class _AmountType extends DTFilterRangeType {
-  const _AmountType(this.key, this.label, this.max);
+  const _AmountType(this.label, this.max);
 
-  static const priceKey = DTFilterKey<DTFilterRange>('price');
-  static const areaKey = DTFilterKey<DTFilterRange>('area');
-  static const sharedKey = DTFilterKey<DTFilterRange>('amount');
-
-  @override
-  final DTFilterKey<DTFilterRange> key;
   final String label;
   final double max;
 
@@ -466,34 +530,28 @@ class _AmountType extends DTFilterRangeType {
   DTFilterRange get bounds => DTFilterRange(min: 0, max: max);
 }
 
+/// Has the same title and value type as [_MaxArea].
 class _MaxPrice extends DTFilterValueType {
   const _MaxPrice();
 
-  static const maxKey = DTFilterKey<double>('max');
-
   @override
-  DTFilterKey<double> get key => maxKey;
-
-  @override
-  String title(DTFiltersLocalizations localizations) => 'Price';
+  String title(DTFiltersLocalizations localizations) => 'Max';
 
   @override
   DTFilterRange get bounds => DTFilterRange(min: 0, max: 100);
 
   @override
   double get defaultValue => 100;
+
+  @override
+  String valueLabel(double value) => 'Max price: ${value.toInt()}';
 }
 
 class _MaxArea extends DTFilterValueType {
   const _MaxArea();
 
-  static const maxKey = DTFilterKey<double>('max');
-
   @override
-  DTFilterKey<double> get key => maxKey;
-
-  @override
-  String title(DTFiltersLocalizations localizations) => 'Area';
+  String title(DTFiltersLocalizations localizations) => 'Max';
 
   @override
   DTFilterRange get bounds => DTFilterRange(min: 0, max: 500);
@@ -502,32 +560,18 @@ class _MaxArea extends DTFilterValueType {
   double get defaultValue => 500;
 }
 
-abstract class _TestCategory extends DTFilterCategory {
-  const _TestCategory();
+class _RepeatedCategory extends DTFilterCategory {
+  const _RepeatedCategory();
 
   @override
-  String title(DTFiltersLocalizations localizations) => '$runtimeType';
+  String title(DTFiltersLocalizations localizations) => 'Repeated';
 
   @override
   DTFilterCategory copyWith({bool? isSelected, DTFilterValues? values}) =>
       throw UnimplementedError();
-}
-
-class _SharedKeyCategory extends _TestCategory {
-  const _SharedKeyCategory();
 
   @override
-  List<DTFilterType> generateChildren() => const [
-    _AmountType(_AmountType.sharedKey, 'Price', 1000),
-    _AmountType(_AmountType.sharedKey, 'Area', 200),
-  ];
-}
-
-class _SameNameKeysCategory extends _TestCategory {
-  const _SameNameKeysCategory();
-
-  @override
-  List<DTFilterType> generateChildren() => const [_MaxPrice(), _MaxArea()];
+  List<DTFilterType> generateChildren() => const [_MaxPrice(), _MaxPrice()];
 }
 
 class _AmountsCategory extends DTFilterCategory {
@@ -545,7 +589,9 @@ class _AmountsCategory extends DTFilterCategory {
 
   @override
   List<DTFilterType> generateChildren() => const [
-    _AmountType(_AmountType.priceKey, 'Price', 1000),
-    _AmountType(_AmountType.areaKey, 'Area', 200),
+    _AmountType('Price', 1000),
+    _AmountType('Area', 200),
+    _MaxPrice(),
+    _MaxArea(),
   ];
 }

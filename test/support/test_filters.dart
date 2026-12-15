@@ -13,11 +13,6 @@ enum SizeOption { any, small, large }
 class SizeType extends DTFilterSingleChoiceType<SizeOption> {
   const SizeType();
 
-  static const sizeKey = DTFilterKey<SizeOption>('size');
-
-  @override
-  DTFilterKey<SizeOption> get key => sizeKey;
-
   @override
   String title(DTFiltersLocalizations localizations) => 'Size';
 
@@ -41,11 +36,6 @@ enum ExtraOption { wifi, parking, pool, garden }
 class ExtrasType extends DTFilterMultipleChoiceSelectableType<ExtraOption> {
   const ExtrasType();
 
-  static const extrasKey = DTFilterKey<Set<ExtraOption>>('extras');
-
-  @override
-  DTFilterKey<Set<ExtraOption>> get key => extrasKey;
-
   @override
   String title(DTFiltersLocalizations localizations) => 'Extras';
 
@@ -64,11 +54,6 @@ enum RuleOption { pets, smoking }
 class RulesType extends DTFilterMultipleChoiceSelectableType<RuleOption> {
   const RulesType();
 
-  static const rulesKey = DTFilterKey<Set<RuleOption>>('rules');
-
-  @override
-  DTFilterKey<Set<RuleOption>> get key => rulesKey;
-
   @override
   String title(DTFiltersLocalizations localizations) => 'Rules';
 
@@ -83,14 +68,9 @@ class RulesType extends DTFilterMultipleChoiceSelectableType<RuleOption> {
 class PriceType extends DTFilterRangeType {
   const PriceType({this.min = 0, this.max = 100000, this.symbol = '\$'});
 
-  static const priceKey = DTFilterKey<DTFilterRange>('price');
-
   final double min;
   final double max;
   final String symbol;
-
-  @override
-  DTFilterKey<DTFilterRange> get key => priceKey;
 
   @override
   String title(DTFiltersLocalizations localizations) => 'Price';
@@ -104,11 +84,6 @@ class PriceType extends DTFilterRangeType {
 
 class DistanceType extends DTFilterValueType {
   const DistanceType();
-
-  static const distanceKey = DTFilterKey<double>('distance');
-
-  @override
-  DTFilterKey<double> get key => distanceKey;
 
   @override
   String title(DTFiltersLocalizations localizations) => 'Distance';
@@ -125,11 +100,6 @@ class DistanceType extends DTFilterValueType {
 
 class QueryType extends DTFilterSearchType {
   const QueryType();
-
-  static const queryKey = DTFilterKey<String>('query');
-
-  @override
-  DTFilterKey<String> get key => queryKey;
 
   @override
   String title(DTFiltersLocalizations localizations) => 'Query';

@@ -39,9 +39,8 @@ Never import `package:dt_filters/src/...` from outside the package.
 | Concept | Type | Role |
 | --- | --- | --- |
 | Category | `DTFilterCategory` | Group of filters shown as one tab. Holds `isSelected` and `values`. |
-| Filter | `DTFilterType<V>` | One filter. Stores a value of type `V` under its `key`. |
-| Key | `DTFilterKey<V>` | Identifies a value. Compared by **identity**. |
-| Values | `DTFilterValues` | Immutable map of key to value for one category. |
+| Filter | `DTFilterType<V>` | One filter. Holds a value of type `V`, the filter instance itself identifies it. |
+| Values | `DTFilterValues` | Immutable values of the filters of one category, one per listed filter. |
 | State | `DTFiltersState` | List of categories, at most one instance per class. |
 | Store | `DTFiltersStore` | Holds the state and dispatches actions. |
 | Entry point | `DTFilters` | Static access to `store`, `changes` and `locator`. |
@@ -61,45 +60,29 @@ Extend the class that matches how the filter is displayed:
 ### Rules of the data model
 
 - **The default value is never stored.** `updateAction` stores `null` for a
-  default value. `valueOf(key)` returns `null` when the filter has its
+  default value. `valueOf(filter)` returns `null` when the filter has its
   default value, and `filterType.selected(category)` returns the default value.
 - **Categories are equal by class.** Two instances of the same category class
   are `==`. The state holds one instance per class, and `categoryFor`
   finds the stored instance from any instance of the same class.
-- **Keys are equal by identity.** Always declare a key as a `static const`
-  and use that one instance everywhere.
-- **Every filter of a category needs its own key.** Filters with the same key
-  share one value. Dart makes `const` keys with the same type and name one
-  instance, so give each key a unique name within its category. An assert in
-  `DTFiltersState` catches duplicates. To list one filter class several times
-  in a category, pass the key through the constructor:
+- **Filters need no key.** The category keeps a separate value for each
+  filter it lists, also when it lists one class several times:
 
   ```dart
-  class AmountType extends DTFilterRangeType {
-    const AmountType(this.key, this.label, this.max);
-
-    static const priceKey = DTFilterKey<DTFilterRange>('price');
-    static const areaKey = DTFilterKey<DTFilterRange>('area');
-
-    @override
-    final DTFilterKey<DTFilterRange> key;
-    final String label;
-    final double max;
-
-    @override
-    String title(DTFiltersLocalizations localizations) => label;
-
-    @override
-    DTFilterRange get bounds => DTFilterRange(min: 0, max: max);
-  }
-
-  // generateChildren() => const [
-  //   AmountType(AmountType.priceKey, 'Price', 1000),
-  //   AmountType(AmountType.areaKey, 'Area', 200),
-  // ];
+  @override
+  List<DTFilterType> generateChildren() => const [
+    AmountType('Price', 1000), // its own value
+    AmountType('Area', 200),   // its own value
+  ];
   ```
+
+- **A filter is found by `==`.** `valueOf`, `selected` and `updateSelected`
+  match the filter you pass to the listed one with `==`, which for `const`
+  filters means the same arguments. When the category lists only one filter of
+  that class, the class is enough. So keep filters `const`, and pass the same
+  arguments when a class is listed several times.
 - **A category only supports the filters it lists** in `generateChildren()`.
-  The reducer ignores an update whose key isn't listed there.
+  The reducer ignores an update for a filter that isn't listed there.
 - **The store keeps option keys, not display text.** Labels come from
   `DTFiltersLocalizations` at build time, so the language can change without
   losing selections.
@@ -133,20 +116,14 @@ shows the empty view.
 ## Adding a filter
 
 1. Pick the base class from the table above.
-2. Declare the key as `static const` with the exact value type.
-3. Implement `key`, `title`, and the abstract members of the base class.
-4. Make the constructor `const`.
+2. Implement `title` and the abstract members of the base class.
+3. Make the constructor `const`.
 
 ```dart
 enum FoodType { vegan, italian, sushi }
 
 class FoodTypes extends DTFilterMultipleChoiceSelectableType<FoodType> {
   const FoodTypes();
-
-  static const foodTypesKey = DTFilterKey<Set<FoodType>>('foodTypes');
-
-  @override
-  DTFilterKey<Set<FoodType>> get key => foodTypesKey;
 
   @override
   String title(DTFiltersLocalizations localizations) => 'Food types';
@@ -171,11 +148,6 @@ enum SizeOption { any, small, large }
 
 class SizeType extends DTFilterSingleChoiceType<SizeOption> {
   const SizeType();
-
-  static const sizeKey = DTFilterKey<SizeOption>('size');
-
-  @override
-  DTFilterKey<SizeOption> get key => sizeKey;
 
   @override
   String title(DTFiltersLocalizations localizations) => 'Size';
@@ -203,14 +175,9 @@ several categories:
 class PriceType extends DTFilterRangeType {
   const PriceType({this.min = 0, this.max = 1000, this.symbol = '€'});
 
-  static const priceKey = DTFilterKey<DTFilterRange>('price');
-
   final double min;
   final double max;
   final String symbol;
-
-  @override
-  DTFilterKey<DTFilterRange> get key => priceKey;
 
   @override
   String title(DTFiltersLocalizations localizations) => 'Price';
@@ -228,11 +195,6 @@ Single value: set `defaultValue` to the bound that filters nothing out:
 ```dart
 class DistanceType extends DTFilterValueType {
   const DistanceType();
-
-  static const distanceKey = DTFilterKey<double>('distance');
-
-  @override
-  DTFilterKey<double> get key => distanceKey;
 
   @override
   String title(DTFiltersLocalizations localizations) => 'Max distance';
@@ -253,11 +215,6 @@ Search:
 ```dart
 class QueryType extends DTFilterSearchType {
   const QueryType();
-
-  static const queryKey = DTFilterKey<String>('query');
-
-  @override
-  DTFilterKey<String> get key => queryKey;
 
   @override
   String title(DTFiltersLocalizations localizations) => 'Name';
@@ -305,7 +262,7 @@ A new filter or category needs **no new action and no reducer change**.
 ```dart
 final state = DTFilters.store.state;
 final food = state.categoryOf<FoodCategory>();             // stored instance
-final types = food?.valueOf(FoodTypes.foodTypesKey);       // Set<FoodType>?, null = default
+final types = food?.valueOf(const FoodTypes());       // Set<FoodType>?, null = default
 final price = const PriceType(max: 100).selected(food!);   // DTFilterRange, never null
 
 const FoodTypes().toggle(food, .vegan, isSelected: true);  // multiple choice
@@ -316,6 +273,16 @@ final selected = state.selectedCategory();
 
 // Labels for chips or a summary, starting with the category title:
 food.selectedFilterValues(DTFiltersLocalizations.of(context));
+```
+
+Preset values, e.g. for the initial state, with `withValue`:
+
+```dart
+DTFiltersState(
+  categories: [
+    const FoodCategory().withValue(const FoodTypes(), {FoodType.vegan}),
+  ],
+);
 ```
 
 Use `valueOf` when you need to know whether the user set a value. Use
@@ -477,7 +444,7 @@ if it holds your texts). Never hard-code a language there.
     const FoodTypes().updateAction(const FoodCategory(), {FoodType.vegan}),
   );
   expect(
-    state.categoryOf<FoodCategory>()!.valueOf(FoodTypes.foodTypesKey),
+    state.categoryOf<FoodCategory>()!.valueOf(const FoodTypes()),
     {FoodType.vegan},
   );
   ```
@@ -490,7 +457,6 @@ if it holds your texts). Never hard-code a language there.
 
 Do:
 
-- Declare keys as `static const` on the filter class.
 - Make filters and categories `const` and immutable.
 - Return the concrete subtype from `copyWith`.
 - Keep the default value at the "no filter" option, so `isDefault` and the
@@ -500,13 +466,13 @@ Do:
 
 Don't:
 
-- Don't create a `DTFilterKey` inline (`DTFilterKey('x')`) at the call site.
-  Keys compare by identity, so the lookup always fails.
 - Don't put two instances of the same category class in `DTFiltersState`. An
   assert fails.
-- Don't give two filters of one category the same key, or two keys of one
-  category the same name and type. They would share one value, and an assert
-  fails.
+- Don't list the same filter (same class and arguments) twice in a category.
+  Both would edit one value, and an assert fails.
+- Don't read a value with a non-`const` filter when its class is listed
+  several times, it matches none of them (an assert fails) unless the class
+  overrides `==`.
 - Don't mutate `DTFiltersState`, `DTFilterValues` or the sets you read.
   Dispatch an action instead.
 - Don't store display text or translated strings in values.
@@ -524,7 +490,7 @@ lib/
     dt_filters_widgets.dart    factory typedefs and DTFiltersWidgets
     dt_filters_localizations.dart
     constants/dt_styles.dart
-    models/category/           DTFilterCategory, DTFilterKey, DTFilterValues
+    models/category/           DTFilterCategory, DTFilterValues
     models/type/dt_view.dart   DTFilterType and its subclasses, DTFilterRange
     store/                     state, actions, reducer, store, DTFilters
     widgets/                   default widgets

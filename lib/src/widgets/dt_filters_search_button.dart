@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:dt_filters/src/dt_filters_localizations.dart';
 import 'package:dt_filters/src/models/category/dt_filter_category.dart';
-import 'package:dt_filters/src/models/category/dt_filter_values.dart';
 import 'package:dt_filters/src/dt_filters_widgets.dart';
 
 /// Returns the number of results for the filters stored in [category].
