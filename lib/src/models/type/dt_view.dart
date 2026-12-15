@@ -43,9 +43,15 @@ abstract class DTFilterType<V extends Object> {
   /// Whether [value] is the default one, such values are not stored.
   bool isDefaultValue(V value) => value == defaultValue;
 
-  /// Get value from the store or return [defaultValue].
+  /// Value stored for [parent], or [defaultValue].
+  ///
+  /// Reads the stored instance of the category from [DTFilters.store], so any
+  /// instance of the category class works (e.g. a `const` one). [parent]'s
+  /// own [DTFilterCategory.values] are used only when the category is not in
+  /// the store. Use [DTFilterCategory.valueOf] to read a detached instance.
   V selected(DTFilterCategory parent) =>
-      DTFilters.store.state.categoryFor(parent)?.valueOf(key) ?? defaultValue;
+      (DTFilters.store.state.categoryFor(parent) ?? parent).valueOf(key) ??
+      defaultValue;
 
   /// Whether the stored value for [parent] is the default one.
   bool isDefault(DTFilterCategory parent) => isDefaultValue(selected(parent));
@@ -93,10 +99,18 @@ abstract class DTFilterMultipleChoiceSelectableType<T extends Enum>
     extends DTFilterType<Set<T>> {
   const DTFilterMultipleChoiceSelectableType();
 
+  /// Default of [collapsedOptionsCount].
   static const showLessCount = 3;
 
   @override
   DTFilterViewType get viewType => .multipleChoiceSelectable;
+
+  /// Number of options shown while the list is collapsed. The "Show More"
+  /// button appears only when there are more [options].
+  int get collapsedOptionsCount => showLessCount;
+
+  /// Whether some [options] are hidden while the list is collapsed.
+  bool get hasHiddenOptions => options.length > collapsedOptionsCount;
 
   /// Every option, in display order.
   List<T> get options;
@@ -129,8 +143,9 @@ abstract class DTFilterMultipleChoiceSelectableType<T extends Enum>
     ];
   }
 
-  /// First [showLessCount] options, displayed while the list is collapsed.
-  List<T> get showLessOptions => options.take(showLessCount).toList();
+  /// First [collapsedOptionsCount] options, displayed while the list is
+  /// collapsed.
+  List<T> get showLessOptions => options.take(collapsedOptionsCount).toList();
 }
 
 /// Selected range of a [DTFilterRangeType], [min] is never above [max].
@@ -187,8 +202,10 @@ abstract class DTFilterRangeType extends DTFilterType<DTFilterRange> {
     final range = selected(parent);
     final bounds = this.bounds;
     return [
-      if (range.min != bounds.min) '${localizations.min}: ${range.min}',
-      if (range.max != bounds.max) '${localizations.max}: ${range.max}',
+      if (range.min != bounds.min)
+        '${localizations.min}: ${valueLabel(range.min)}',
+      if (range.max != bounds.max)
+        '${localizations.max}: ${valueLabel(range.max)}',
     ];
   }
 }

@@ -31,6 +31,10 @@ class DTFiltersScreen extends StatefulWidget {
   /// the stored category holding all its selected values. The search button
   /// shows [DTFiltersLocalizations.searchWithResults] with the returned count,
   /// or [DTFiltersLocalizations.search] until a count arrives or when it throws.
+  ///
+  /// A new callback alone doesn't request a new count, so an inline closure
+  /// is fine. The latest callback is used for the next request. Change the
+  /// screen `key` to force a new count.
   final DTFiltersResultsCountCallback? resultsCount;
 
   /// Wait after the last filter change before calling [resultsCount], so
@@ -40,7 +44,8 @@ class DTFiltersScreen extends StatefulWidget {
   /// Categories to display, defaults to every [DTFiltersState.categories].
   ///
   /// One category shows a single screen without tabs, several show tabs and
-  /// an empty list shows the empty view. Values are read from the store.
+  /// an empty list shows the empty view. Values are read from the store, so
+  /// every category must be in [DTFiltersState.categories] (asserted).
   final List<DTFilterCategory>? categories;
 
   /// Reload action of the empty view, shown when there are no categories.
@@ -61,23 +66,19 @@ class _FiltersScreenState extends State<DTFiltersScreen> {
   ) {
     return Tab(
       child: Row(
-        spacing: 8,
+        mainAxisSize: .min,
+        spacing: 4,
         children: <Widget>[
           Text(category.title(localizations), style: TextStyle(fontSize: 16)),
-          Padding(
-            padding: .only(top: 1),
-            child: Container(
-              child: IconButton(
-                icon: Icon(
-                  Icons.clear,
-                  size: 18.0,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-                onPressed: () => category.resetChildren(),
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              constraints: BoxConstraints(maxWidth: 25),
+          IconButton(
+            icon: Icon(
+              Icons.clear,
+              size: 18.0,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
+            tooltip: localizations.clearAll,
+            visualDensity: .compact,
+            onPressed: () => category.resetChildren(),
           ),
         ],
       ),
@@ -148,12 +149,11 @@ class _FiltersScreenState extends State<DTFiltersScreen> {
                       },
                     },
                   )
-                  .toList(), //DTDropDownField(title: type.title, values: type.generateChildren()).toList()
+                  .toList(),
             ),
           ),
           Container(
-            height: 50,
-            width: MediaQuery.of(context).size.width,
+            width: double.infinity,
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
               boxShadow: [
@@ -214,12 +214,11 @@ class _FiltersScreenState extends State<DTFiltersScreen> {
           ),
           title: Text(localizations.filters),
         ),
-        body: SafeArea(
-          child: TabBarView(
-            children: categories.map((category) {
-              return _presentFilterCategory(category, localizations);
-            }).toList(),
-          ),
+        // _presentFilterCategory applies the SafeArea.
+        body: TabBarView(
+          children: categories.map((category) {
+            return _presentFilterCategory(category, localizations);
+          }).toList(),
         ),
       ),
     );
@@ -264,6 +263,12 @@ class _FiltersScreenState extends State<DTFiltersScreen> {
       listenable: DTFilters.changes,
       builder: (context, _) {
         final state = DTFilters.store.state;
+        assert(
+          widget.categories?.every((c) => state.categoryFor(c) != null) ?? true,
+          'Every category passed to DTFiltersScreen.categories must be in '
+          'DTFilters.store.state, otherwise its changes are ignored. Missing: '
+          '${widget.categories?.where((c) => state.categoryFor(c) == null).map((c) => c.runtimeType).join(', ')}',
+        );
         final categories =
             (widget.categories?.map((c) => state.categoryFor(c) ?? c) ??
                     state.categories)

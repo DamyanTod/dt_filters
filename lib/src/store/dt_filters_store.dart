@@ -57,7 +57,8 @@ abstract final class DTFilters {
 
   static DTFiltersStore get store => _store;
 
-  /// Notifies listeners after every action dispatched to [store].
+  /// Notifies listeners after an action dispatched to [store] changed the
+  /// state, or when [notifyChanged] is called.
   static Listenable get changes => _changes;
 
   /// Locator of the widget factories of `DTFiltersWidgets`, defaults to
@@ -69,6 +70,13 @@ abstract final class DTFilters {
     _store = _NotifyingFiltersStore(store, _changes);
     if (locator != null) _locator = locator;
   }
+
+  /// Notifies [changes] listeners, so the filter widgets rebuild.
+  ///
+  /// Call it when the filters state changes outside of [store], e.g. from
+  /// the change stream of your own store when filter actions are dispatched
+  /// to it directly, or when it applies actions asynchronously.
+  static void notifyChanged() => _changes.notify();
 }
 
 class _FiltersChangeNotifier extends ChangeNotifier {
@@ -86,7 +94,10 @@ class _NotifyingFiltersStore implements DTFiltersStore {
 
   @override
   void dispatch(Object action) {
+    final before = _inner.state;
     _inner.dispatch(action);
-    _changes.notify();
+    // The state is immutable, the reducer returns it untouched when nothing
+    // changed.
+    if (!identical(before, _inner.state)) _changes.notify();
   }
 }

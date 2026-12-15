@@ -68,45 +68,46 @@ class DTFiltersEmptyViewState extends State<DTFiltersEmptyView>
   @override
   Widget build(BuildContext context) {
     final localizations = DTFiltersLocalizations.of(context);
-    return SafeArea(
-      child: Center(
-        child: TextButton(
-          child: Padding(
-            padding: .all(8),
-            child: Column(
-              mainAxisSize: .min,
-              mainAxisAlignment: .center,
-              spacing: 16,
-              children: <Widget>[
-                Text(
-                  localizations.noResultsFound,
-                  textAlign: .center,
-                  style: TextStyle(
-                    fontWeight: .w700,
-                    fontSize: Theme.of(context).textTheme.titleMedium?.fontSize,
-                  ),
-                ),
-                Column(
-                  mainAxisSize: .min,
-                  children: <Widget>[
-                    Text(
-                      localizations.pleaseTryAgain,
-                      textAlign: .center,
-                      style: TextStyle(
-                        fontSize: Theme.of(
-                          context,
-                        ).textTheme.titleMedium?.fontSize,
-                      ),
-                    ),
-                    if (widget.onReload != null)
-                      _rotate(Icon(Icons.refresh, size: 44)),
-                  ],
-                ),
-              ],
+    final content = Padding(
+      padding: .all(8),
+      child: Column(
+        mainAxisSize: .min,
+        mainAxisAlignment: .center,
+        spacing: 16,
+        children: <Widget>[
+          Text(
+            localizations.noResultsFound,
+            textAlign: .center,
+            style: TextStyle(
+              fontWeight: .w700,
+              fontSize: Theme.of(context).textTheme.titleMedium?.fontSize,
             ),
           ),
-          onPressed: widget.onReload == null ? null : reload,
-        ),
+          Column(
+            mainAxisSize: .min,
+            children: <Widget>[
+              Text(
+                localizations.pleaseTryAgain,
+                textAlign: .center,
+                style: TextStyle(
+                  fontSize: Theme.of(context).textTheme.titleMedium?.fontSize,
+                ),
+              ),
+              if (widget.onReload != null)
+                _rotate(Icon(Icons.refresh, size: 44)),
+            ],
+          ),
+        ],
+      ),
+    );
+    final onReload = widget.onReload;
+    return SafeArea(
+      child: Center(
+        // Without onReload there is nothing to tap, a disabled button would
+        // show the texts in the disabled colour.
+        child: onReload == null
+            ? content
+            : TextButton(onPressed: reload, child: content),
       ),
     );
   }

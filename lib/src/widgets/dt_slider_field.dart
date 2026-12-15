@@ -133,7 +133,7 @@ class DTSliderFieldLayout extends StatelessWidget {
                   child: Text(
                     title,
                     textAlign: .center,
-                    style: filtersGreyStyle,
+                    style: filtersGreyStyle(context),
                   ),
                 ),
                 Container(
@@ -151,7 +151,6 @@ class DTSliderFieldLayout extends StatelessWidget {
             padding: const .only(left: screenPadding, right: screenPadding),
             child: Divider(
               color: Theme.of(context).colorScheme.onSurface,
-              // TODO: check the result before was onBackgroud
               height: 0.5,
             ),
           ),

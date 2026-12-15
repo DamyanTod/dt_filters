@@ -1,3 +1,23 @@
+## 0.1.3
+
+- Fix the search button throwing when labels cast the localizations to an app
+  subclass. It now detects changes by comparing `DTFilterValues`, which have
+  `==` and `hashCode` (sets are compared by content).
+- Range labels from `selectedFilterValues` use `valueLabel` (`min: € 10`
+  instead of `min: 10.0`).
+- `DTFiltersScreen` asserts that every passed category is in the state.
+- Add `DTFilters.notifyChanged()` for stores that change outside of
+  `DTFilters.store`. `DTFilters.changes` now fires only when the state changes.
+- `DTFilterType.selected` reads a category that is not in the store from its
+  own `values`.
+- A new `resultsCount` closure no longer requests a new count by itself.
+- Add `collapsedOptionsCount` and `hasHiddenOptions` to
+  `DTFilterMultipleChoiceSelectableType`.
+- Filter titles use the theme instead of `Colors.grey`.
+- The search bar and `DTFiltersButton` grow with large text, the tab clear
+  button is easier to tap, and the empty view without `onReload` is no longer
+  a disabled button.
+
 ## 0.1.2
 
 - Expand the example app: a list of single and multiple category screens, and

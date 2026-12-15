@@ -53,7 +53,7 @@ Extend the class that matches how the filter is displayed:
 | Base class | Value type | Default value | Widget |
 | --- | --- | --- | --- |
 | `DTFilterSingleChoiceType<T extends Enum>` | `T` | you define it | dropdown |
-| `DTFilterMultipleChoiceSelectableType<T extends Enum>` | `Set<T>` | empty set | checkboxes, collapsed to 3 options |
+| `DTFilterMultipleChoiceSelectableType<T extends Enum>` | `Set<T>` | empty set | checkboxes, collapsed to `collapsedOptionsCount` (3) options |
 | `DTFilterRangeType` | `DTFilterRange` | the whole `bounds` | range slider |
 | `DTFilterValueType` | `double` | you define it | slider with one thumb |
 | `DTFilterSearchType` | `String` | `''` (blank counts as default) | text field |
@@ -289,7 +289,10 @@ food.selectedFilterValues(DTFiltersLocalizations.of(context));
 ```
 
 Use `valueOf` when you need to know whether the user set a value. Use
-`selected` when you need the effective value.
+`selected` when you need the effective value. `selected` (and so
+`selectedFilterValues`) reads the stored instance from `DTFilters.store`, so a
+`const` instance works. It reads the category's own `values` only when the
+category isn't in the store.
 
 ## DTFiltersScreen
 
@@ -306,10 +309,11 @@ DTFiltersScreen(
 
 - `categories`: one category shows no tabs, several show tabs, and an empty
   list shows the empty view. The screen still reads the values from the
-  store.
+  store, so every category passed here must be in the state (asserted).
 - `resultsCount` runs when a category is shown and, debounced, after each
-  change. It ignores answers that arrive late, and on an error the button
-  shows `Search` again.
+  change of the category values. It ignores answers that arrive late, and on
+  an error the button shows `Search` again. A new closure alone doesn't
+  trigger a request, so an inline closure is fine.
 
 ## Plugging into your own state management
 
@@ -345,10 +349,15 @@ DTFilters.configure(
 - `filtersReducer` is pure and returns `prev` for unknown actions, so you can
   combine it safely.
 - Call `DTFilters.configure` **once, before `runApp`**.
-- The widgets rebuild on `DTFilters.changes`, which fires only for actions
-  dispatched **through `DTFilters.store`**. If you dispatch filter actions
-  straight to your own store, the open filters screen won't rebuild.
-  Dispatch through `DTFilters.store.dispatch` or the filter helpers instead.
+- The widgets rebuild on `DTFilters.changes`, which fires when an action
+  dispatched **through `DTFilters.store`** changes the state. If you dispatch
+  filter actions straight to your own store, or your store applies them
+  asynchronously (e.g. bloc), call `DTFilters.notifyChanged()` from its change
+  stream:
+
+  ```dart
+  store.onChange.listen((_) => DTFilters.notifyChanged());
+  ```
 
 ## Customising widgets
 

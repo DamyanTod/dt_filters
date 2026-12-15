@@ -5,4 +5,9 @@ const edgeInsetsScreenPadding = EdgeInsets.only(
   left: screenPadding,
   right: screenPadding,
 );
-const filtersGreyStyle = TextStyle(color: Colors.grey, fontSize: 12);
+
+/// Style of the filter titles, muted by the theme so it fits dark mode too.
+TextStyle filtersGreyStyle(BuildContext context) => TextStyle(
+  color: Theme.of(context).colorScheme.onSurfaceVariant,
+  fontSize: 12,
+);

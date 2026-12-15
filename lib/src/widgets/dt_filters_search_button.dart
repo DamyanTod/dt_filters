@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:dt_filters/src/dt_filters_localizations.dart';
 import 'package:dt_filters/src/models/category/dt_filter_category.dart';
+import 'package:dt_filters/src/models/category/dt_filter_values.dart';
 import 'package:dt_filters/src/dt_filters_widgets.dart';
 
 /// Returns the number of results for the filters stored in [category].
@@ -43,7 +43,7 @@ class DTFiltersSearchButton extends StatefulWidget {
 
 class DTFiltersSearchButtonState extends State<DTFiltersSearchButton> {
   Timer? _debounceTimer;
-  List<String> _requestedFilters = const [];
+  DTFilterValues _requestedValues = const DTFilterValues();
   int _requestId = 0;
   int? _count;
   bool _isLoading = false;
@@ -66,17 +66,21 @@ class DTFiltersSearchButtonState extends State<DTFiltersSearchButton> {
   @override
   void initState() {
     super.initState();
-    _requestedFilters = widget.category.selectedFilterValues();
+    _requestedValues = widget.category.values;
     _fetchCount(debounce: Duration.zero);
   }
 
+  /// Requests a new count when the category or its values change, or when
+  /// [DTFiltersSearchButton.resultsCount] is added or removed. A new callback
+  /// alone doesn't, so an inline closure rebuilt by the parent is fine.
   @override
   void didUpdateWidget(DTFiltersSearchButton oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final filters = widget.category.selectedFilterValues();
-    if (oldWidget.resultsCount != widget.resultsCount ||
-        !listEquals(filters, _requestedFilters)) {
-      _requestedFilters = filters;
+    final values = widget.category.values;
+    if (oldWidget.category != widget.category ||
+        (oldWidget.resultsCount == null) != (widget.resultsCount == null) ||
+        values != _requestedValues) {
+      _requestedValues = values;
       _fetchCount(debounce: widget.debounce);
     }
   }
@@ -90,10 +94,9 @@ class DTFiltersSearchButtonState extends State<DTFiltersSearchButton> {
   /// Called before [build] only, so it updates the fields without setState.
   void _fetchCount({required Duration debounce}) {
     _debounceTimer?.cancel();
-    final resultsCount = widget.resultsCount;
     // Ignores answers of previous requests.
     final requestId = ++_requestId;
-    if (resultsCount == null) {
+    if (widget.resultsCount == null) {
       _count = null;
       _isLoading = false;
       return;
@@ -101,9 +104,11 @@ class DTFiltersSearchButtonState extends State<DTFiltersSearchButton> {
     _isLoading = true;
 
     Future<void> request() async {
+      // The latest callback, the parent may have rebuilt it meanwhile.
+      final resultsCount = widget.resultsCount;
       int? count;
       try {
-        count = await resultsCount(widget.category);
+        count = await resultsCount?.call(widget.category);
       } catch (_) {
         count = null;
       }

@@ -38,6 +38,7 @@ DTFiltersScreen(
 Pass `categories` to choose what the screen shows. One category shows a single
 screen without tabs, several show tabs and an empty list shows the empty view.
 Without it, the screen shows every category of `DTFiltersState.categories`.
+Every category passed must be in the state, otherwise an assert fails.
 
 ```dart
 DTFiltersScreen(
@@ -171,7 +172,8 @@ number of results instead (`Show 12 results`). It is called when a category is
 shown and after every filter change (debounced by `resultsCountDebounce`,
 300 ms by default) with the stored category holding all its selected values.
 A loader is shown while waiting, older answers are ignored and a failed
-request falls back to `Search`.
+request falls back to `Search`. Passing a new closure on every build doesn't
+trigger a request by itself.
 
 ```dart
 DTFiltersScreen(
@@ -198,6 +200,14 @@ DTFilters.configure(
     dispatch: appStore.dispatch,
   ),
 );
+```
+
+The filter widgets rebuild when an action dispatched through `DTFilters.store`
+changes the state. If filter actions also reach your store another way, or it
+applies them asynchronously, call `DTFilters.notifyChanged()` on its changes:
+
+```dart
+appStore.onChange.listen((_) => DTFilters.notifyChanged());
 ```
 
 ## Translations

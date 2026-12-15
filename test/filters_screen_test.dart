@@ -210,7 +210,7 @@ void main() {
       _stored<HomesCategory>()?.valueOf(PriceType.priceKey),
       DTFilterRange(min: 10, max: 100000),
     );
-    expect(category.selectedFilterValues(), ['Homes', 'min: 10.0']);
+    expect(category.selectedFilterValues(), ['Homes', 'min: \$ 10']);
 
     range.updateSelected(category, DTFilterRange(min: 0, max: 100000));
     expect(_stored<HomesCategory>()?.valueOf(PriceType.priceKey), isNull);
@@ -464,9 +464,9 @@ void main() {
 
     expect(category.selectedFilterValues(const _BgFiltersLocalizations()), [
       'Homes',
-      'мин: 10.0',
+      'мин: \$ 10',
     ]);
-    expect(category.selectedFilterValues(), ['Homes', 'min: 10.0']);
+    expect(category.selectedFilterValues(), ['Homes', 'min: \$ 10']);
   });
 
   testWidgets('empty view reload calls onReload and hides without it', (

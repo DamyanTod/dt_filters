@@ -37,6 +37,37 @@ final class DTFilterValues {
     return DTFilterValues._(Map.unmodifiable(values));
   }
 
+  /// Equal when both hold equal values under the same keys. Sets are compared
+  /// by content.
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DTFilterValues &&
+          other._values.length == _values.length &&
+          _values.entries.every(
+            (entry) => switch (other._values[entry.key]) {
+              final otherValue? => _valueEquals(entry.value, otherValue),
+              null => false,
+            },
+          );
+
+  @override
+  int get hashCode => Object.hashAllUnordered([
+    for (final MapEntry(:key, :value) in _values.entries)
+      Object.hash(key, _valueHash(value)),
+  ]);
+
+  static bool _valueEquals(Object a, Object b) => switch ((a, b)) {
+    (final Set<Object?> a, final Set<Object?> b) =>
+      a.length == b.length && a.containsAll(b),
+    _ => a == b,
+  };
+
+  static int _valueHash(Object value) => switch (value) {
+    final Set<Object?> set => Object.hashAllUnordered(set),
+    _ => value.hashCode,
+  };
+
   @override
   String toString() =>
       'DTFilterValues(${[for (final MapEntry(:key, :value) in _values.entries) '${key.name}: $value'].join(', ')})';

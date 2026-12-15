@@ -15,8 +15,10 @@ abstract class DTFilterCategory {
     this.values = const DTFilterValues(),
   });
 
-  /// The user may change several filters details but we should use only one to filter the properties.
-  /// Example: Changed forSale and forRent values and we need to search only one of them.
+  /// Whether this is the category the user searched with, see [setAsSelected].
+  ///
+  /// The user may change the filters of several categories, but a search
+  /// uses only one of them. At most one stored category is selected.
   final bool isSelected;
 
   /// Values of the filters, missing ones have their default value.
@@ -51,6 +53,9 @@ abstract class DTFilterCategory {
 
   /// Texts of the selected filter values, preceded by the category [title].
   /// Empty when every filter has its default value.
+  ///
+  /// Values are read like [DTFilterType.selected], from the store. Pass the
+  /// [localizations] the labels expect, e.g. `DTFiltersLocalizations.of`.
   List<String> selectedFilterValues([
     DTFiltersLocalizations localizations = const DTFiltersLocalizations(),
   ]) {

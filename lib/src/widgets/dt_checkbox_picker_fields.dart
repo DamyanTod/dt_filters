@@ -40,9 +40,7 @@ class DTCheckboxPickerFieldsState extends State<DTCheckboxPickerFields> {
     final localizations = DTFiltersLocalizations.of(context);
     final filterType = widget.propertyTypes;
     final picked = filterType.selected(widget.category);
-    final isShowMoreNeeded =
-        filterType.options.length >
-        DTFilterMultipleChoiceSelectableType.showLessCount;
+    final isShowMoreNeeded = filterType.hasHiddenOptions;
     final visibleOptions = _isExpanded || !isShowMoreNeeded
         ? filterType.options
         : filterType.showLessOptions;
@@ -56,7 +54,7 @@ class DTCheckboxPickerFieldsState extends State<DTCheckboxPickerFields> {
             padding: edgeInsetsScreenPadding,
             child: Text(
               filterType.title(localizations),
-              style: filtersGreyStyle,
+              style: filtersGreyStyle(context),
             ),
           ),
         ),
@@ -78,7 +76,7 @@ class DTCheckboxPickerFieldsState extends State<DTCheckboxPickerFields> {
           }).toList(),
         ),
         Container(
-          width: MediaQuery.of(context).size.width,
+          width: double.infinity,
           padding: const .only(
             bottom: 16,
             left: screenPadding,
@@ -97,9 +95,7 @@ class DTCheckboxPickerFieldsState extends State<DTCheckboxPickerFields> {
         Padding(
           padding: const .only(left: screenPadding, right: screenPadding),
           child: Divider(
-            color: Theme.of(context)
-                .colorScheme
-                .onSurface, // TODO: check the value it was onBackground;
+            color: Theme.of(context).colorScheme.onSurface,
             height: 0.5,
           ),
         ),

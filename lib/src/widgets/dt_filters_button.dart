@@ -35,7 +35,7 @@ class DTFiltersButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     color: _backgroundColor(context),
-    height: 40,
+    constraints: const BoxConstraints(minHeight: 40),
     child: TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(foregroundColor: _foregroundColor(context)),
